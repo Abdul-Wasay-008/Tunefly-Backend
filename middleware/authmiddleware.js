@@ -1,9 +1,9 @@
-const  jwt = require("jsonwebtoken");
+const jwt = require("jsonwebtoken");
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient()
 const secretKey = 'tuneflyclient';
 
-async function createUserProfile(data,uuid) {
+async function createUserProfile(data, uuid) {
   if (data.usertype === "artist") {
     const createUserProfileData = await prisma.userartistprofile.create({
       data: {
@@ -11,11 +11,11 @@ async function createUserProfile(data,uuid) {
         name: data.name,
         username: data.username,
         phonenumber: data.phonenumber,
-        country:data.country,
-        manageartistprofile:{
-          create:{
-            instagram:null,
-            twitter:null,tiktok:null,soundcloud:null,spotify:null,apple:null
+        country: data.country,
+        manageartistprofile: {
+          create: {
+            instagram: null,
+            twitter: null, tiktok: null, soundcloud: null, spotify: null, apple: null
           }
         }
       }
@@ -35,30 +35,30 @@ async function createUserProfile(data,uuid) {
         year: data.year,
       }
     })
-    
+
     return createUserProfileData
   }
 }
 async function updateUserProfile(data) {
   if (data.usertype === "artist") {
     const createUserProfileData = await prisma.userartistprofile.update({
-      where:{
-          userId:data.userId
+      where: {
+        userId: data.userId
       },
       data: {
         name: data.name,
         username: data.username,
         phonenumber: data.phonenumber,
-        country:data.country,
-        updated_At:new Date()
+        country: data.country,
+        updated_At: new Date()
       }
     })
     return createUserProfileData
   }
   else {
     const createUserProfileData = await prisma.userdriverprofile.update({
-      where:{
-        userId:data.userId
+      where: {
+        userId: data.userId
       },
       data: {
         name: data.name,
@@ -68,7 +68,7 @@ async function updateUserProfile(data) {
         make: data.make,
         model: data.model,
         year: data.year,
-        updated_At:new Date()
+        updated_At: new Date()
       }
     })
     return createUserProfileData
@@ -78,32 +78,32 @@ async function updateUserProfile(data) {
 async function checkUserName(data) {
   if (data.usertype == "artist") {
     const existingUserName = await prisma.userartistprofile.findFirst({
-      where: {username:data.username},
+      where: { username: data.username },
     });
     return existingUserName
-  }else{
+  } else {
     const existingUserName = await prisma.userdriverprofile.findFirst({
       where: { username: data.username }
     });
     return existingUserName
   }
-  
+
 }
-async function uploadAvatar(data,filename) {
+async function uploadAvatar(data, filename) {
   if (data.usertype == "artist") {
     const existingUserName = await prisma.userartistprofile.update({
-      where: {userId:data.uuid},
-      data:{avatar:filename}
+      where: { userId: data.uuid },
+      data: { avatar: filename }
     });
     return existingUserName
-  }else{
+  } else {
     const existingUserName = await prisma.userdriverprofile.update({
-      where: {userId:data.uuid},
-      data:{avatar:filename}
+      where: { userId: data.uuid },
+      data: { avatar: filename }
     });
     return existingUserName
   }
-  
+
 }
 
 
