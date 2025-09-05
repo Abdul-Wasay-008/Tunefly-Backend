@@ -1067,6 +1067,11 @@ readdirp@~3.6.0:
   dependencies:
     picomatch "^2.2.1"
 
+resend@^6.0.1:
+  version "6.0.1"
+  resolved "https://registry.npmjs.org/resend/-/resend-6.0.1.tgz"
+  integrity sha512-xNZ0gKAOqQcH83lXsqNOwBbpKROnsZpQr9mXRdG6hrHTF9G9Il2pkoTRtq7rJzXMvCZX+I79oahsbSeaYOWRFA==
+
 rimraf@^3.0.2:
   version "3.0.2"
   resolved "https://registry.npmjs.org/rimraf/-/rimraf-3.0.2.tgz"

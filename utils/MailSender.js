@@ -1,45 +1,32 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
+const resend = new Resend(process.env.RESEND_API_KEY);
 
+async function SendGMail(email, otp) {
+    try {
+        const { data, error } = await resend.emails.send({
+            from: 'TuneFly <noreply@tunefly.io>',
+            to: email,
+            subject: 'Your Activation Code is Here',
+            html: `
+        Hi, ${email},<br>
+        <h2>Welcome To TuneFly</h2>
+        <p><h1>${otp}</h1></p>
+        <br>Please use this code to verify your account.<br>
+        <br>Sincerely,<br>
+        TuneFly
+      `,
+        });
 
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    host: 'smtp.gmail.com',
-    port: 465,
-    auth: {
-      user: "cesar.barahona031@gmail.com",
-      pass: process.env.NODEMAILER_PASS
+        if (error) {
+            console.error("❌ Resend error:", error);
+            return false;
+        }
+        console.log("✅ Email sent:", data);
+        return true;
+    } catch (err) {
+        console.error("❌ Mail send failed:", err);
+        return false;
     }
-});
-
-const SENDER = "cesar.barahona031@gmail.com"
-
-function SendGMail(email, otp){
-
-    const text = `Hi, ${email},
-    <br> <h2> Welcome To Tune App.</h2><br>
-    <p><h1>${otp}</h1></p>
-    <br> please use code for verified, and start using our (amazing) app. <br>
-
-    <br>Sincerely,
-    <br>TuneFly`;
-
-    const mailOptions = {
-        from: SENDER,
-        to: email,
-        subject: 'Your Activation Code is Here',
-        html: text
-    };
-    
-    transporter.sendMail(mailOptions, function (err, info) {
-        if(err){
-            console.log(err)
-        }
-        else{
-            // console.log(info);
-        }
-    });
 }
 
-module.exports={
-    SendGMail,
-}
+module.exports = { SendGMail };

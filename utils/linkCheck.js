@@ -1,4 +1,3 @@
-
 function checkSocialMedia(link) {
     if (/^https?:\/\/(www\.)?instagram\.com\/.*/.test(link)) {
         return "instagram";
@@ -18,6 +17,6 @@ function checkSocialMedia(link) {
 }
 
 
-module.exports= {
+module.exports = {
     checkSocialMedia
 }

@@ -19,7 +19,7 @@ module.exports = {
 
                 }
             })
-            const filterArray = check.filter((item)=>item.email!=item.uuid)
+            const filterArray = check.filter((item) => item.email != item.uuid)
             for (const user of filterArray) {
                 const license = await prisma.driveruserlicense.findUnique({
                     where: {
@@ -27,7 +27,7 @@ module.exports = {
                     }
                 })
                 const getUserQR = await prisma.qrcode.findMany()
-                const qrcode = await getUserQR.find((item)=>item.userId === user.uuid)
+                const qrcode = await getUserQR.find((item) => item.userId === user.uuid)
                 const DriverData = {
                     ...user,
                     license,
@@ -53,7 +53,7 @@ module.exports = {
                     UserArtistProfile: true,
                 }
             })
-            const filterArray = check.filter((item)=>item.email!=item.uuid)
+            const filterArray = check.filter((item) => item.email != item.uuid)
             for (const user of filterArray) {
                 const data = {
                     userId: user.uuid
@@ -85,15 +85,15 @@ module.exports = {
                     usertype: "artist"
                 }
             })
-            const filterArrayDriver = await totaldriver.filter((item)=>item.email!=item.uuid)
-            const filterArrayArtist = await totalartist.filter((item)=>item.email!=item.uuid)
+            const filterArrayDriver = await totaldriver.filter((item) => item.email != item.uuid)
+            const filterArrayArtist = await totalartist.filter((item) => item.email != item.uuid)
             const totalsong = await prisma.artistlibrary.count()
             const Earning = await prisma.adminearning.findMany()
             const totalEarning = Earning.reduce((acc, curr) => acc + Number(curr.amount), 0)
 
             return {
-                totaldriver:filterArrayDriver.length,
-                totalartist:filterArrayArtist.length,
+                totaldriver: filterArrayDriver.length,
+                totalartist: filterArrayArtist.length,
                 totalsong,
                 totalEarning,
             }
@@ -105,7 +105,9 @@ module.exports = {
     getArtistLibrary: async function getArtistLibrary(data) {
         try {
             const check = await prisma.artistlibrary.findMany()
+            console.log("🎵 Artist library raw data:", check);   // 👈 log full result
             const filterData = check.filter(item => item.status != "approve")
+            console.log("🎵 Filtered data (non-approved):", filterData); // 👈 log after filtering
             return filterData
         } catch (error) {
             throw error
@@ -181,10 +183,6 @@ module.exports = {
                 })
                 return update
             }
-
-
-
-
         } catch (error) {
             console.log("er", error)
             throw error
@@ -262,7 +260,7 @@ module.exports = {
     getUserFromId: async function getUserFromId(qrId) {
         try {
             const getUser = await prisma.qrcode.findUnique({
-                where:{qrId:qrId}
+                where: { qrId: qrId }
             })
             const userId = getUser.userId
             const driveruser = await prisma.user.findUnique({
@@ -318,8 +316,6 @@ module.exports = {
 
     },
 
-
-
     createQRCodeID: async function createQRCodeID(data) {
         const checkUUIDExists = async (uuid) => {
             const record = await prisma.qrcode.findUnique({
@@ -353,18 +349,11 @@ module.exports = {
 
     },
 
-    getQRCode: async function getQRCode(data) {
-        try {
-            const get = await prisma.qrcode.findMany({
-                where: {
-                    userId: "null",
-                },
-            })
-            return get
-        } catch (error) {
-            throw error
-        }
-
+    getQRCode: async function getQRCode() {
+        return prisma.qrcode.findMany({
+            // If you want *only unclaimed*:
+            // where: { userId: null },
+            orderBy: { created_At: 'desc' },
+        });
     },
-
 } 

@@ -7,8 +7,6 @@ const { getArtistLibrary, getLog, getSongPlayed, getdashBoardData, getmanageprof
 const prisma = new PrismaClient()
 const router = Router();
 
-
-
 //manageprofile
 router.post("/manageprofile", verifyToken, ValidationManageProfile, async (req, res) => {
     const errors = validationResult(req);
@@ -29,18 +27,29 @@ router.post("/manageprofile", verifyToken, ValidationManageProfile, async (req, 
 })
 
 //manageprofile
-router.get("/manageprofile", verifyToken, async (req, res) => {
+router.get('/manageprofile', verifyToken, async (req, res) => {
     try {
-        const getdata = await getmanageprofile(req.body)
-        if (getdata) {
-            res.status(201).json({ "status": "success", "manageprofile": getdata })
+        const userId =
+            req.userId ||
+            req?.user?.uuid || req?.user?.id ||
+            req.query.userId;
+
+        if (!userId) {
+            return res.status(400).json({ message: 'userId is required' });
         }
+
+        const row = await prisma.manageartistprofile.findUnique({
+            where: { userId },
+        });
+
+        return res.status(200).json({
+            status: 'success',
+            manageprofile: row ? [row] : [],
+        });
     } catch (error) {
-        res.status(400).json({ message: error });
-    } finally {
-        await prisma.$disconnect();
+        return res.status(500).json({ message: 'Failed to load manage profile', error: String(error) });
     }
-})
+});
 
 //artistlibrary
 router.get("/artistlibrary", verifyToken, async (req, res) => {

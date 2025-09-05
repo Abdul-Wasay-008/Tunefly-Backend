@@ -280,24 +280,58 @@ module.exports = {
     //deleteAccount
     deleteAccount: async function deleteAccount(data) {
         try {
-            const existingUserEmail = await prisma.user.findUnique({
+            const user = await prisma.user.findUnique({
                 where: { uuid: data.userId },
             });
-            if (!existingUserEmail) {
-                throw ('User not found');
-            }
-            await prisma.user.update({
-                where: { uuid: data.userId },
-                data: {
-                    email: existingUserEmail.uuid
-                }
-            })
-            return "Delete Account successfully!"
 
+            if (!user) {
+                throw new Error("User not found");
+            }
+
+            await prisma.$transaction(async (tx) => {
+                await tx.otp.deleteMany({ where: { email: user.email } });
+                // --- artist side ---
+                await tx.manageartistprofile.deleteMany({ where: { userId: data.userId } });
+                await tx.userartistprofile.deleteMany({ where: { userId: data.userId } });
+
+                // --- driver side ---
+                await tx.driveruserlicense.deleteMany({ where: { userId: data.userId } });
+                await tx.userdriverprofile.deleteMany({ where: { userId: data.userId } });
+
+                // --- music side ---
+                await tx.currentsong.deleteMany({ where: { userId: data.userId } });
+                await tx.notification.deleteMany({ where: { fromId: data.userId } });
+                await tx.notification.deleteMany({ where: { toId: data.userId } });
+                await tx.artistlibrary.deleteMany({ where: { userId: data.userId } });
+                await tx.artistlibraryApprovel.deleteMany({ where: { userId: data.userId } });
+
+                // --- financials ---
+                await tx.availablebalance.deleteMany({ where: { userId: data.userId } });
+                await tx.earning.deleteMany({ where: { userId: data.userId } });
+                await tx.adminearning.deleteMany({ where: { userId: data.userId } });
+                await tx.savecard.deleteMany({ where: { userId: data.userId } });
+                await tx.withdraw.deleteMany({ where: { userId: data.userId } });
+
+                // --- tracks & activity ---
+                await tx.likedtrack.deleteMany({ where: { userId: data.userId } });
+                await tx.historytrack.deleteMany({ where: { userId: data.userId } });
+                await tx.impressions.deleteMany({ where: { userId: data.userId } });
+                await tx.listener.deleteMany({ where: { userId: data.userId } });
+                await tx.songplayed.deleteMany({ where: { userId: data.userId } });
+
+                // --- qrcodes ---
+                await tx.qrcode.deleteMany({ where: { userId: data.userId } });
+
+                // --- finally delete the user ---
+                await tx.user.delete({
+                    where: { uuid: data.userId },
+                });
+            });
+
+            return "Account deleted successfully!";
         } catch (error) {
-            console.log("er", error)
-            throw error
+            console.error("Delete error:", error);
+            throw error;
         }
     }
-
 }
