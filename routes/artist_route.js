@@ -67,16 +67,28 @@ router.get("/artistlibrary", verifyToken, async (req, res) => {
 
 
 //impressions
+// router.get("/dashboard", verifyToken, async (req, res) => {
+//     try {
+//         const getdata = await getdashBoardData(req.body)
+//         res.status(201).json({ "status": "success", "dashboard": getdata })
+//     } catch (error) {
+//         res.status(400).json({ message: error });
+//     } finally {
+//         await prisma.$disconnect();
+//     }
+// })
+// Fixed dashboard route
 router.get("/dashboard", verifyToken, async (req, res) => {
     try {
-        const getdata = await getdashBoardData(req.body)
-        res.status(201).json({ "status": "success", "dashboard": getdata })
+        const getdata = await getdashBoardData({ userId: req.query.userId });
+        res.status(200).json({ status: "success", dashboard: getdata });
     } catch (error) {
-        res.status(400).json({ message: error });
+        res.status(400).json({ message: error.message || error });
     } finally {
         await prisma.$disconnect();
     }
-})
+});
+
 
 
 //soundplayed

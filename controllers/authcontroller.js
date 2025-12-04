@@ -8,42 +8,95 @@ const prisma = new PrismaClient()
 
 module.exports = {
     //signup
+    // signup: async function signup(data) {
+    //     const uuid = uuidv4();
+    //     try {
+    //         const existingUserEmail = await prisma.user.findUnique({
+    //             where: { email: data.email },
+    //         });
+
+    //         if (existingUserEmail) {
+    //             throw ('Email already exists');
+    //         }
+    //         const existingUserName = await checkUserName(data)
+    //         if (existingUserName) {
+    //             throw ('Username  already exists');
+    //         }
+
+    //         const hashedPassword = utils.createHash(data.password)
+
+    //         if (!hashedPassword) {
+    //             throw ("Error creating new user password")
+    //         }
+    //         if (data?.usertype && data?.usertype?.toLowerCase() === "driver") {
+    //             const availableQrCode = await prisma.qrcode.findMany({
+    //                 where: {
+    //                     userId: null,
+    //                 },
+    //             })
+    //             if (availableQrCode.length) {
+    //                 await prisma.qrcode.update({
+    //                     where: { id: availableQrCode[0].id },
+    //                     data: { userId: uuid },
+    //                 });
+    //             } else {
+    //                 throw ("No available QR code IDs to assign. Please try again later.")
+    //             }
+    //         }
+
+    //         const createUser = await prisma.user.create({
+    //             data: {
+    //                 uuid: uuid,
+    //                 email: data.email,
+    //                 password: hashedPassword,
+    //                 usertype: data.usertype,
+    //             },
+    //             select: {
+    //                 uuid: true, email: true
+    //             }
+    //         })
+
+
+    //         const userProfileCreate = await createUserProfile(data, uuid)
+    //         const otp = await OTPGenerate(data, uuid)
+    //         if (createUser && userProfileCreate && otp) {
+    //             return "Account create successfully && Otp send"
+    //         }
+    //     } catch (error) {
+    //         throw error
+    //     }
+
+
+    // },
     signup: async function signup(data) {
         const uuid = uuidv4();
         try {
+            // 1. Check if email already exists
             const existingUserEmail = await prisma.user.findUnique({
                 where: { email: data.email },
             });
-
             if (existingUserEmail) {
-                throw ('Email already exists');
+                throw ("Email already exists");
             }
-            const existingUserName = await checkUserName(data)
+
+            // 2. Check if username already exists
+            const existingUserName = await checkUserName(data);
             if (existingUserName) {
-                throw ('Username  already exists');
+                throw ("Username already exists");
             }
 
-            const hashedPassword = utils.createHash(data.password)
-
+            // 3. Hash password
+            const hashedPassword = utils.createHash(data.password);
             if (!hashedPassword) {
-                throw ("Error creating new user password")
-            }
-            if (data?.usertype && data?.usertype?.toLowerCase() === "driver") {
-                const availableQrCode = await prisma.qrcode.findMany({
-                    where: {
-                        userId: null,
-                    },
-                })
-                if (availableQrCode.length) {
-                    await prisma.qrcode.update({
-                        where: { id: availableQrCode[0].id },
-                        data: { userId: uuid },
-                    });
-                } else {
-                    throw ("No available QR code IDs to assign. Please try again later.")
-                }
+                throw ("Error creating new user password");
             }
 
+            // 4. (Removed QR code dependency for drivers)
+            if (data?.usertype?.toLowerCase() === "driver") {
+                console.log("Driver signup successful");
+            }
+
+            // 5. Create user in DB
             const createUser = await prisma.user.create({
                 data: {
                     uuid: uuid,
@@ -52,22 +105,26 @@ module.exports = {
                     usertype: data.usertype,
                 },
                 select: {
-                    uuid: true, email: true
-                }
-            })
+                    uuid: true,
+                    email: true,
+                },
+            });
 
+            // 6. Create user profile
+            const userProfileCreate = await createUserProfile(data, uuid);
 
-            const userProfileCreate = await createUserProfile(data, uuid)
-            const otp = await OTPGenerate(data, uuid)
+            // 7. Generate OTP
+            const otp = await OTPGenerate(data, uuid);
+
+            // 8. Final success check
             if (createUser && userProfileCreate && otp) {
-                return "Account create successfully && Otp send"
+                return "Account created successfully && Otp sent";
             }
         } catch (error) {
-            throw error
+            throw error;
         }
-
-
     },
+
 
     //verifyemail
     VerifyEmail: async function VerifyEmail(data, otp) {

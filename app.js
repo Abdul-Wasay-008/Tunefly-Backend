@@ -13,10 +13,26 @@ const { errorHandler } = require('./utils/imageUpload');
 const { SeedAdmin } = require('./utils/Seed');
 const app = express();
 const port = process.env.PORT || 3000;
-app.use(cors({
-  origin: 'http://localhost:5173', // frontend Vite dev server
-  credentials: true,
-}));
+const corsOptions = {
+  origin: ['https://tunefly.io'],
+  credentials: false, // disable credentials since JWT is in headers
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'Accept',
+    'Origin'
+  ],
+};
+
+app.use(cors(corsOptions));
+
+// Handle preflight OPTIONS requests explicitly
+app.options('*', cors(corsOptions));
+
+
+
 
 app.use(express.json());
 app.use(express.json({ limit: "100mb" }));

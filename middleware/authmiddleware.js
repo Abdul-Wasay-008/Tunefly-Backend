@@ -115,8 +115,12 @@ async function generateToken(data) {
 };
 
 async function verifyToken(req, res, next) {
-  const token = req.header('Authorization');
-  if (!token) return res.status(401).json({ error: 'Access denied. No token provided.' });
+  let token = req.header('Authorization') || req.header('authorization');
+  console.log("verifyToken hit:", req.headers.authorization || req.headers.Authorization);
+
+  if (!token) {
+    return res.status(401).json({ error: 'Access denied. No token provided.' });
+  }
 
   const tokenParts = token.split(" ");
   if (tokenParts.length !== 2 || tokenParts[0] !== 'Bearer') {
@@ -125,17 +129,19 @@ async function verifyToken(req, res, next) {
 
   const tokendata = tokenParts[1];
   try {
-    const decoded = await jwt.verify(tokendata, secretKey);
+    const decoded = jwt.verify(tokendata, secretKey);
+
     if (!decoded.uuid) {
       return res.status(401).json({ error: 'Invalid token. userID not found' });
     }
-    req.body.userId = decoded.uuid
-    req.query.userId = decoded.uuid
+
+    req.body.userId = decoded.uuid;
+    req.query.userId = decoded.uuid;
     next();
   } catch (error) {
     return res.status(401).json({ error: 'Unauthorized. Invalid token.' });
   }
-};
+}
 
 
 
